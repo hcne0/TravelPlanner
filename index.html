@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Safar — Pakistan Travel Planner</title>
+    <meta
+      name="description"
+      content="Plan your next Pakistan trip with Safar — map routes, estimate budgets, and save itineraries in your browser."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDmKL3Ceh_HNgsYhuBGvQn0Kngc2EDAlFc&libraries=places,geometry&callback=initMap"
+      async
+      defer
+    ></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-bg">
+        <img src="images/hero.png" alt="Pakistan northern landscape" />
+      </div>
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow">Pakistan Travel Planner</p>
+          <h1>Safar</h1>
+          <p class="hero-text">
+            Build a route, estimate your budget, and save a personalized Pakistan trip in a few minutes.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#planner">Plan a trip</a>
+            <a class="btn btn-secondary" href="#saved-trips">My trips</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h2>What you get</h2>
+          <ul>
+            <li>Live route and distance estimates from Google Maps</li>
+            <li>Multi-stop route planning with waypoints</li>
+            <li>Budget-ready itinerary with packing checklist</li>
+            <li>Save and revisit your favorite plans locally</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- DESTINATION GALLERY -->
+    <section class="gallery-section">
+      <div class="container">
+        <div class="section-title">
+          <p class="eyebrow">Explore Pakistan</p>
+          <h2>Popular Destinations</h2>
+          <p>Click any destination to start planning your trip.</p>
+        </div>
+        <div class="gallery-grid" id="destinations-gallery"></div>
+      </div>
+    </section>
+
+    <main class="container">
+      <section id="planner" class="card wizard-card">
+        <div class="section-title">
+          <p class="eyebrow">Step 1</p>
+          <h2>Plan your adventure</h2>
+          <p>Choose your route, pace, and comfort level.</p>
+        </div>
+
+        <form id="trip-form">
+          <div class="form-grid">
+            <label>
+              Starting city
+              <input id="start-city" name="startCity" type="text" list="city-list" required />
+            </label>
+            <label>
+              Destination
+              <input id="destination-input" name="destination" type="text" list="destination-list" placeholder="Any Pakistan city or place" required />
+              <span class="hint">Type any city, region, or landmark in Pakistan.</span>
+            </label>
+
+            <!-- MULTI-STOP WAYPOINTS -->
+            <div class="waypoints-section">
+              <div class="waypoints-header">
+                <span>🗺️ Stops along the way</span>
+                <button type="button" class="add-stop-btn" id="addStopBtn">+ Add Stop</button>
+              </div>
+              <div class="waypoint-list" id="waypointList"></div>
+              <p class="waypoints-hint">Add up to 3 stops between your starting city and destination.</p>
+            </div>
+
+            <label>
+              Trip duration (days)
+              <input id="trip-duration" name="duration" type="number" min="2" max="14" value="4" required />
+            </label>
+            <label>
+              Budget tier
+              <select id="budget-tier" name="budget">
+                <option value="Cheap">Cheap</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="Luxury">Luxury</option>
+              </select>
+            </label>
+            <label>
+              Travel companions
+              <select id="companions" name="companions">
+                <option value="Just Me">Just Me</option>
+                <option value="A Couple" selected>A Couple</option>
+                <option value="Family">Family</option>
+                <option value="Friends">Friends</option>
+              </select>
+            </label>
+            <label>
+              Preferred transport
+              <select id="transport" name="transport">
+                <option value="bus">Bus</option>
+                <option value="van">Van</option>
+                <option value="own car">Own Car</option>
+                <option value="flight">Flight</option>
+              </select>
+            </label>
+            <label>
+              Travel month
+              <select id="travel-month" name="month">
+                <option value="Any">Any month</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Generate itinerary</button>
+            <button class="btn btn-secondary" type="button" id="reset-btn">Reset</button>
+          </div>
+          <div class="map-actions location-link">
+            <a id="google-maps-link-form" class="btn btn-link" href="#" target="_blank" rel="noopener">Open current route in Google Maps</a>
+          </div>
+        </form>
+      </section>
+
+      <section id="results" class="results-section hidden">
+        <div class="results-grid">
+          <div class="card">
+            <div class="section-title">
+              <p class="eyebrow">Step 2</p>
+              <h2>Trip overview</h2>
+              <p>Your route, destination details, and map.</p>
+            </div>
+            <div id="trip-summary"></div>
+            <div id="map"></div>
+            <div class="map-actions">
+              <a id="google-maps-link" class="btn btn-link" href="#" target="_blank" rel="noopener">Open route in Google Maps</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <p class="eyebrow">Budget</p>
+              <h2>Estimated cost</h2>
+              <p>Approximate prices in PKR, scaled by your travel party.</p>
+            </div>
+            <div id="budget-table"></div>
+            <div id="budget-chart"></div>
+            <div class="form-actions budget-actions">
+              <button class="btn btn-primary" type="button" id="save-trip-btn">Save Trip</button>
+              <button class="btn btn-secondary" type="button" id="export-btn">Print / Export</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSPORT OPTIONS -->
+        <div class="card transport-card" id="transport-details-card">
+          <div class="section-title">
+            <p class="eyebrow">Transport</p>
+            <h2>🚌 Travel Options</h2>
+            <p>Specific transport options for your route with real fares.</p>
+          </div>
+          <div id="transport-details"></div>
+        </div>
+
+        <div class="card price-card hidden" id="live-prices-card">
+          <div class="section-title">
+            <p class="eyebrow">Live pricing</p>
+            <h2>Buses, hotels & food</h2>
+            <p>Real hotel and restaurant prices based on Google Maps listings plus curated local bus fares.</p>
+          </div>
+          <div id="local-prices"></div>
+        </div>
+
+        <div class="card itinerary-card">
+          <div class="section-title">
+            <p class="eyebrow">Step 3</p>
+            <h2>Suggested itinerary</h2>
+            <p>Day-by-day plan with estimated travel notes.</p>
+          </div>
+          <div id="itinerary"></div>
+        </div>
+
+        <!-- PACKING CHECKLIST -->
+        <div class="card packing-card">
+          <div class="section-title">
+            <p class="eyebrow">Step 4</p>
+            <h2>🎒 Packing Checklist</h2>
+            <p>Suggested items based on your destination, season, and terrain.</p>
+          </div>
+          <div id="packing-progress" class="packing-progress"></div>
+          <div id="packing-list" class="packing-grid"></div>
+        </div>
+      </section>
+
+      <section id="saved-trips" class="card">
+        <div class="section-title">
+          <p class="eyebrow">Saved plans</p>
+          <h2>My trips</h2>
+          <p>Your browser stores each trip locally for quick access.</p>
+        </div>
+        <div id="saved-trips-list"></div>
+      </section>
+    </main>
+
+    <datalist id="city-list"></datalist>
+    <datalist id="destination-list"></datalist>
+
+    <script src="js/data.js"></script>
+    <script src="js/transport.js"></script>
+    <script src="js/maps.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
